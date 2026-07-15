@@ -1,0 +1,31 @@
+READ Shop-Datenbank
+PUT Produktliste from Shop-Datenbank
+REPEAT
+   PROMPT FOR Produkt
+   IF (Produkt_auswählen_geklickt) THEN
+      READ Produkt_ausgewählt
+      IF zum_Warenkorb_hinzufuegen_geklickt THEN
+         PROMPT FOR Menge
+         GET Menge
+         WRITE Menge to Warenkorb from Shop-Datenbank
+      ENDIF
+   ENDIF
+UNTIL zur_Kasse_geklickt
+READ Warenkorb from Shop-Datenbank
+DO WHILE Warenkorb_is_not_empty 
+   Produkt = Warenkorb_next
+   PUT "Produkt: " + Produkt.ID + ", Einzelpreis: " + Produkt.einzelpreis + ",Menge: " + Produkt.menge
+   Gesamtpreis = Gesamtpreis + Produkt.einzelpreis
+ENDDO
+PUT "Gesamtpreis: " + Gesamtpreis + "euro"
+Mehrwertsteuer = Gesamtpreis * 0.19 + "euro"
+PUT "Mehrwertsteuer: " + Mehrwertsteuer + "euro"
+Bezahlungsarten = READ Bezahlungsarten from Shop-Datenbank
+PUT "Bezahlunsarten: " + Bezahlungsarten
+IF Gesamtpreis > 500 THEN
+   PUT Button("12 Monate Ratenzahlung (mit 0% Zinsen)")
+   IF Button_geklickt THEN 
+      PUT "monatliche Raten: " + (Gesamtpreis + Mehrwertsteuer)/12 + "euro"
+   ENDIF
+ENDIF
+   
